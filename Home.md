@@ -79,6 +79,8 @@ As for Angelscript, the `angelscript_game.cpp` file is 526 lines long. And the `
 
 I initially used a library called [sol2](https://github.com/ThePhD/sol2) to dynamically generate Lua bindings for structs and functions. This was pretty straightforward but since it uses a lot of generics, compile time really shot through the roof. `if_game.cpp` took as long to compile as the entire rest of the project, including all of Lua. And in the runtime, it also added a lot of function call and reflection overhead. Slowly implementing your interfaces by hand is the way to go...
 
+This is the implementation using sol2: [if_game.cpp](https://github.com/hsjunnesson/giraffe/blob/sol2/src/if_game.cpp)
+
 ## LuaJIT optimization attempts
 
 I attempted to optimize the LuaJIT implementation by using its FFI features. Instead of using the Lua stack for the vector library, I defined the GLM vector library functions and structs using LuaJIT's `cdef` annotation. This didn't really improve performance - in fact, it was slightly worse, and decidedly less safe.
