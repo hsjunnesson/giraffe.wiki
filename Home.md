@@ -10,6 +10,8 @@ Giraffes will attempt to move towards the food. The lion starts the simulation a
 
 Animals attempt to move around obstacles - there are trees, and a big lake. Sometimes, their steering behaviors take them across the lake - but that slows them down significantly.
 
+![image](https://github.com/hsjunnesson/giraffe/assets/68118/0c3285f8-cefa-4168-8973-1d4b588077e6)
+
 # Scripting languages put to the test
 
 The core of this benchmark test lies in its implementation across various scripting languages, chosen for their similarities in features and design principles. These languages include:
@@ -28,6 +30,8 @@ Lua 5.1, LuaU, and LuaJIT all use mostly the same functions here - there are som
 I noticed that for LuaJIT, enabling just-in-time compilation really didn't have a large performance impact in this implementation. If anything, it made performance slightly worse. I created a variant of `main.lua` where I wrote a short vector library in Lua instead. Without JIT it was far worse - but wit it, it was much more performant. But more on the results and findings later.
 
 I wrote a similar interface for Angelscript: [angelscript_game.cpp](https://github.com/hsjunnesson/giraffe/blob/main/src/angelscript_game.cpp)
+
+![image](https://github.com/hsjunnesson/giraffe/assets/68118/c0507580-889e-4df9-806c-2fa6f80e5861)
 
 # The benchmark process
 
