@@ -58,3 +58,29 @@ The idea with this example is to benchmark something that's fairly representativ
 I knew that C++ would be fastest, of course. I knew that Lua 5.1 would be slowest. I - however, wasn't prepared for how much slower Lua runs in this example, however contrived it may be. Lua doesn't have a marketing department - but it's still marketed as "the fasted embedded, interpreted script language." It's certainly a phrase I've retold. And it's easy to add "And LuaJIT, in particular, is on par with native C!" I mean why wouldn't it be? It just-in-time compiles Lua to native bytecode and if you benchmark a LuaJIT Fibonacci algorithm, you'll end up in the same ball park as C. But that's wholly divested from real, actual code.
 
 I got some help from Henrik to check out the Angelscript version of the code - he replaced the vector math functions there with a native implementation, but since Angelscript doesn't come with JIT out of the box - it ran slower.
+
+## Bindings & Interfaces
+
+The biggest times spent on this application was writing the Lua interfaces, I kid you not. Let's compare lines of code.
+
+The C++ implementation in `game_state_playing.cpp` weighs in at 476 lines of code.
+
+The file that exposes all of the native rendering and vector math functions to Lua is `if_game.cpp`. It sets up all of the binding and types as well - it's at 1,546 lines of code.
+
+The Lua implementation in `main.lua` is 582 lines of code. But - obviously, it relies on the much larger interface functions to talk to the game engine.
+
+As for Angelscript, the `angelscript_game.cpp` file is 526 lines long. And the `script.as` file which contains the implementation of the game is 379 lines long, but I'm cheating a little bit there. I didn't finish the implementation - it doesn't handle inputs like keyboard commands, nor does it render all of the ImGui overlays that the Lua and C++ implementation does.
+
+## sol2
+
+I initially used a library called [sol2](https://github.com/ThePhD/sol2) to dynamically generate Lua bindings for structs and functions. This was pretty straightforward but since it uses a lot of generics, compile time really shot through the roof. `if_game.cpp` took as long to compile as the entire rest of the project, including all of Lua. And in the runtime, it also added a lot of function call and reflection overhead. Slowly implementing your interfaces by hand is the way to go...
+
+## LuaJIT optimization attempts
+
+I attempted to optimize the LuaJIT implementation by using its FFI features. Instead of using the Lua stack for the vector library, I defined the GLM vector library functions and structs using LuaJIT's `cdef` annotation. This didn't really improve performance - in fact, it was slightly worse, and decidedly less safe.
+
+Allocations and reallocations are slow, when talking back and forth using the stack, there's a lot of that. I created an allocation function that pre-allocated a 1 GB chunk of memory, that we just let grow until it crashed. It didn't really improve performance significantly. The stack is still a very flow - yet safe, way of interfacing with the game.
+
+# Further exploration
+
+There's one avenue of experimentation I havn't pursued - script languages that either transpile to native C, or compiles to statically linked objects that you compile with your code. You're losing the ability to runtime-reload script, but you gain the advantage of a more "user friendly" programming language, but you don't lose performance to foreign function invocation which - in my conclusion, always adds overhead.
