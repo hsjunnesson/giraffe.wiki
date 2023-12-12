@@ -99,6 +99,8 @@ The main branch has a sloppy Zig implementation. Any language that interfaces wi
 
 The slowest Lua implementation too 572 ms for one update, whereas the fastest one (albeit kind of cheating) took 26 ms. The references implementation in C++ was 1.5 ms - and Zig clocked in at 3.6 ms. I think that's a winner, in terms of speed. And the reason for this, of course, is that we compile Zig to a static library, and it calls extern functions using C ABI calling conventions.
 
+The line of code count for the Zig implementation is 399 lines of code - but it's kind of cheating. It doesn't handle input or drawing using ImGui. The glue-code includes the C header that re-defines all structs and functions. They also include the functions that map vector functions between vector structs used by Zig and the glm vector library. These files weigh in at 262 lines of code. This is a big improvement over the Lua glue code.
+
 Another added benefit is that you get symbols that your debugger and profiling tools understand out of the box - no further configuration was required to step through Zig code using my standard C/C++ debugger.
 
 ![image](https://github.com/hsjunnesson/giraffe/assets/68118/61ffc9ec-3d1f-45bd-9e32-e56bdcc9a0c7)
