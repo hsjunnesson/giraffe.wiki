@@ -89,4 +89,18 @@ Allocations and reallocations are slow, when talking back and forth using the st
 
 # Further exploration
 
-There's one avenue of experimentation I havn't pursued - script languages that either transpile to native C, or compiles to statically linked objects that you compile with your code. You're losing the ability to runtime-reload script, but you gain the advantage of a more "user friendly" programming language, but you don't lose performance to foreign function invocation which - in my conclusion, always adds overhead.
+There's one avenue of experimentation I have only touched on - script languages that either transpile to native C, or compiles to statically linked libraries that you link with your program. You're losing the ability to runtime-reload script, but you gain the advantage of a more "user friendly" programming language, but you don't lose performance to foreign function invocation which - in my conclusion, always adds overhead.
+
+There are quite a few different languages that match this description: D, Zig, Rust, Embeddable Common Lisp, for instance.
+
+## Zig
+
+The main branch has a sloppy Zig implementation. Any language that interfaces with a C ABI is tricky to get working in a C++ application. I had to copy-paste a bunch of struct definitions, and implement a few glue functions that `memcpy` vectors in a very unsafe manner. But it's working at least - and it's very fast.
+
+The slowest Lua implementation too 572 ms for one update, whereas the fastest one (albeit kind of cheating) took 26 ms. The references implementation in C++ was 1.5 ms - and Zig clocked in at 3.6 ms. I think that's a winner, in terms of speed. And the reason for this, of course, is that we compile Zig to a static library, and it calls extern functions using C ABI calling conventions.
+
+Another added benefit is that you get symbols that your debugger and profiling tools understand out of the box - no further configuration was required to step through Zig code using my standard C/C++ debugger.
+
+![image](https://github.com/hsjunnesson/giraffe/assets/68118/61ffc9ec-3d1f-45bd-9e32-e56bdcc9a0c7)
+![image](https://github.com/hsjunnesson/giraffe/assets/68118/4d595bc3-3dd0-4453-a19b-7439b77bd01c)
+
