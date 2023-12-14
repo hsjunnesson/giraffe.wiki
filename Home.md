@@ -51,7 +51,8 @@ The idea with this example is to benchmark something that's fairly representativ
 | ------------- | ------------- |
 | Lua 5.1  | 572 ms.|
 | Angelscript | 419 ms. |
-| LuaJIT | 306 ms. |
+| LuaJIT | 328 ms. |
+| LuaU | 306 ms. |
 | LuaJIT with `jit.on()` using Lua vector math | 26 ms. |
 | C++ | 1,5 ms. |
 
